@@ -1,13 +1,12 @@
 public import Array_Primitive
 public import Buffer
 public import Buffer_Linear
-public import Buffer_Linear_Primitive
 public import Cardinal
 internal import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Standard_Library_Extensions_Span
 public import Storage
 public import Tagged
@@ -25,9 +24,7 @@ extension __Array where S: ~Copyable {
     @inlinable
     public mutating func append<E>(_ element: consuming E)
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
         store.append(element)
     }
@@ -35,11 +32,9 @@ extension __Array where S: ~Copyable {
     @inlinable
     public mutating func append<E: ~Copyable>(_ element: consuming E)
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
-        // Sound in every build configuration: `Ownership.Shared` is `Copyable`
+        // Sound in every build configuration: `Buffer.Shared` is `Copyable`
         // only where `Element: Copyable`, so a move-only column cannot be
         // copied and its box is always uniquely referenced here.
         store.appendAssumingUnique(element)
@@ -61,12 +56,10 @@ extension __Array where S: ~Copyable {
 
     public mutating func removeAll<E>(keepingCapacity: Bool = false)
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
         let capacity: Tagged<E, Cardinal> = keepingCapacity ? store.capacity : .zero
-        self.store = Ownership.Shared(
+        self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear(
                 minimumCapacity: capacity
             )
@@ -88,9 +81,7 @@ extension __Array where S: ~Copyable {
     @inlinable
     public mutating func reserveCapacity<E>(_ minimumCapacity: Tagged<E, Cardinal>)
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
         store.reserveCapacity(minimumCapacity)
     }
@@ -107,9 +98,7 @@ extension __Array where S: ~Copyable {
     @inlinable
     public mutating func reallocate<E>(capacity newCapacity: Tagged<E, Cardinal>)
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
         store.reallocate(capacity: newCapacity)
     }
@@ -144,9 +133,7 @@ extension __Array where S: ~Copyable {
         _ body: (Swift::Span<E>) throws(Failure) -> R
     ) throws(Failure) -> R
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear>.Shared
     {
         try store.withSpan(body)
     }
@@ -156,9 +143,7 @@ extension __Array where S: ~Copyable {
         _ body: (inout Span<E>.Mutable) throws(Failure) -> R
     ) throws(Failure) -> R
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear>.Shared
     {
         try store.withMutableSpan(body)
     }

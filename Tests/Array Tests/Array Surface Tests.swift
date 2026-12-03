@@ -1,13 +1,12 @@
 @_spi(Unsafe) import Array
 import Buffer
-import Buffer_Linear_Bounded
-import Buffer_Linear_Primitive
+import Buffer_Linear
 import Buffer_Test_Support
 import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Ownership_Shared_Primitive
+import Buffer_Shared
 import Storage
 import Tagged
 import Testing
@@ -15,7 +14,7 @@ import Testing
 private typealias HeapColumn<E: ~Copyable> =
     Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear
 
-private typealias SharedColumn<E: ~Copyable> = Ownership.Shared<E, HeapColumn<E>>
+private typealias SharedColumn<E: ~Copyable> = Buffer<HeapColumn<E>>.Shared
 
 private typealias MoveArray<E: ~Copyable> = Array::Array<E>
 

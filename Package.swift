@@ -50,14 +50,7 @@ let package = Package(
             branch: "main"
         ),
 
-        .package(
-            url: "https://github.com/rule-codes/buffer",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/buffer-linear",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Shared"]),
 
         .package(
             url: "https://github.com/rule-codes/storage",
@@ -82,10 +75,6 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
 
-        .package(
-            url: "https://github.com/rule-codes/ownership-shared",
-            branch: "main"
-        ),
     ],
     targets: [
 
@@ -95,25 +84,13 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(
-                    name: "Buffer Linear Primitive",
-                    package: "buffer-linear"
-                ),
+                .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Store", package: "store"),
-                .product(
-                    name: "Ownership Shared Primitive",
-                    package: "ownership-shared"
-                ),
+                .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
-                .product(
-                    name: "Memory Allocator Protocol",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory Allocator Protocol", package: "memory"),
                 .product(name: "Index", package: "index"),
             ]
         ),
@@ -134,16 +111,10 @@ let package = Package(
             dependencies: [
                 .target(name: "Array Primitive"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(
-                    name: "Buffer Linear Primitive",
-                    package: "buffer-linear"
-                ),
+                .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Storage", package: "storage"),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
+                .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Memory Small", package: "memory"),
             ]
         ),
@@ -156,40 +127,21 @@ let package = Package(
                 .target(name: "Array Primitive"),
                 .target(name: "Array Protocol"),
                 .product(name: "Store", package: "store"),
-                .product(
-                    name: "Ownership Shared Primitive",
-                    package: "ownership-shared"
-                ),
-                .product(
-                    name: "Memory Allocator",
-                    package: "memory"
-                ),
-                .product(
-                    name: "Memory Allocator Protocol",
-                    package: "memory"
-                ),
+                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory Allocator Protocol", package: "memory"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Span", package: "span"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
-                .product(
-                    name: "Buffer Linear",
-                    package: "buffer-linear"
-                ),
-                .product(
-                    name: "Buffer Linear Primitive",
-                    package: "buffer-linear"
-                ),
+                .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Collection", package: "collection"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Sequence", package: "sequence"),
                 .product(name: "Iterator", package: "iterator"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(
-                    name: "Standard Library Extensions",
-                    package: "standard-library-extensions"
-                ),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
             ]
         ),
 
@@ -197,10 +149,7 @@ let package = Package(
             name: "Array Test Support",
             dependencies: [
                 .target(name: "Array"),
-                .product(
-                    name: "Buffer Test Support",
-                    package: "buffer"
-                ),
+                .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Ordinal Test Support", package: "ordinal"),
             ],
             path: "Tests/Support"
@@ -211,14 +160,8 @@ let package = Package(
             dependencies: [
                 .target(name: "Array"),
                 .target(name: "Array Test Support"),
-                .product(
-                    name: "Tagged",
-                    package: "tagged"
-                ),
-                .product(
-                    name: "Ordinal",
-                    package: "ordinal"
-                ),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Ordinal", package: "ordinal"),
             ]
         ),
     ],

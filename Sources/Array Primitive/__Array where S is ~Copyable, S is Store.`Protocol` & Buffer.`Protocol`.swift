@@ -1,5 +1,5 @@
 public import Buffer
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Store
 
 extension __Array
@@ -8,5 +8,5 @@ where
     S: Store.`Protocol` & Buffer.`Protocol`
 {
 
-    public typealias Shared = __Array<Ownership.Shared<S.Element, S>>
+    public typealias Shared = __Array<Buffer<S>.Shared>
 }

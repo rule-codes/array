@@ -1,11 +1,11 @@
 public import Buffer
-public import Buffer_Linear_Primitive
+public import Buffer_Linear
 public import Cardinal
 internal import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Storage
 public import Tagged
 
@@ -49,12 +49,10 @@ extension __Array where S: ~Copyable {
     @inlinable
     public init<E>(initialCapacity: Tagged<E, Cardinal> = .zero)
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
         self.init(
-            store: Ownership.Shared(
+            store: .init(
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear(
                     minimumCapacity: initialCapacity
                 )
@@ -66,12 +64,10 @@ extension __Array where S: ~Copyable {
 
     public init<E: ~Copyable>(initialCapacity: Tagged<E, Cardinal> = .zero)
     where
-        S == Ownership.Shared<
-            E, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear
-        >
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
         self.init(
-            store: Ownership.Shared(
+            store: .init(
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear(
                     minimumCapacity: initialCapacity
                 )
