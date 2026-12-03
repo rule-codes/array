@@ -80,19 +80,11 @@ let package = Package(
             url: "https://github.com/rule-codes/ordinal",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/memory",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["MemorySmall", "MemoryAllocatorArena", "MemoryInline"]),
 
         .package(
             url: "https://github.com/rule-codes/ownership-shared",
             branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/memory-allocation",
-            branch: "main",
-            traits: ["MemorySmall", "MemoryAllocatorArena", "MemoryInline"]
         ),
     ],
     targets: [
@@ -116,11 +108,11 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(
                     name: "Memory Allocator Protocol",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(name: "Index", package: "index"),
             ]
@@ -150,9 +142,9 @@ let package = Package(
                 .product(name: "Storage", package: "storage"),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
-                .product(name: "Memory Small", package: "memory-allocation"),
+                .product(name: "Memory Small", package: "memory"),
             ]
         ),
 
@@ -170,11 +162,11 @@ let package = Package(
                 ),
                 .product(
                     name: "Memory Allocator",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(
                     name: "Memory Allocator Protocol",
-                    package: "memory-allocation"
+                    package: "memory"
                 ),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Span", package: "span"),
