@@ -42,7 +42,7 @@ let package = Package(
             branch: "main"
         ),
 
-        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Shared"]),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Sharing"]),
 
         .package(
             url: "https://github.com/rule-codes/storage",
@@ -87,7 +87,7 @@ let package = Package(
                 .product(name: "Memory Small", package: "memory"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Span", package: "span"),
                 .product(name: "Collection", package: "collection"),
                 .product(name: "Sequence", package: "sequence"),

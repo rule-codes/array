@@ -1,6 +1,6 @@
 public import Buffer
 public import Buffer_Linear
-public import Buffer_Shared
+public import Buffer_Sharing
 public import Cardinal
 internal import Index
 public import Memory
@@ -36,40 +36,42 @@ extension __Array where S: ~Copyable {
         // Sound in every build configuration: `Buffer.Shared` is `Copyable`
         // only where `Element: Copyable`, so a move-only column cannot be
         // copied and its box is always uniquely referenced here.
-        store.appendAssumingUnique(element)
+        store.append(assumingUnique: element)
     }
 }
 
 extension __Array where S: ~Copyable {
 
     @inlinable
-
     public mutating func removeAll<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        capacity: Retention = .release
+        capacity retention: Buffer.Retention = .released
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear {
-        store.removeAll()
-        switch capacity {
-        case .keep:
-            break
+        store.removeAll(capacity: retention)
+    }
 
-        case .release:
-            store = S(minimumCapacity: Tagged<E, Cardinal>.zero)
-        }
+    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
+    @inlinable
+    public mutating func removeAll<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+        // swift-linter:disable:next bool public parameter
+        // REASON: the deprecated forwarder keeps the old signature for one landing; `removeAll(capacity:)` replaces it.
+        keepingCapacity: Bool
+    )
+    where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear {
+        removeAll(capacity: keepingCapacity ? .kept : .released)
     }
 
     @inlinable
-
-    public mutating func removeAll<E>(capacity: Retention = .release)
+    public mutating func removeAll<E>(capacity retention: Buffer.Retention = .released)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
         let minimumCapacity: Tagged<E, Cardinal>
-        switch capacity {
-        case .keep:
+        switch retention {
+        case .kept:
             minimumCapacity = store.capacity
 
-        case .release:
+        case .released:
             minimumCapacity = .zero
         }
         self.store = .init(
@@ -78,25 +80,55 @@ extension __Array where S: ~Copyable {
             )
         )
     }
+
+    @available(*, deprecated, message: "rewrite: removeAll(capacity: $0 ? .kept : .released)")
+    @inlinable
+    public mutating func removeAll<E>(
+        // swift-linter:disable:next bool public parameter
+        // REASON: the deprecated forwarder keeps the old signature for one landing; `removeAll(capacity:)` replaces it.
+        keepingCapacity: Bool
+    )
+    where
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
+    {
+        removeAll(capacity: keepingCapacity ? .kept : .released)
+    }
 }
 
 extension __Array where S: ~Copyable {
 
     @inlinable
+    public mutating func reserve<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
+        minimum minimumCapacity: Tagged<E, Cardinal>
+    )
+    where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear {
+        store.reserve(minimum: minimumCapacity)
+    }
 
+    @available(*, deprecated, renamed: "reserve(minimum:)")
+    @inlinable
     public mutating func reserveCapacity<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
         _ minimumCapacity: Tagged<E, Cardinal>
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear {
-        store.reserveCapacity(minimumCapacity)
+        reserve(minimum: minimumCapacity)
     }
 
+    @inlinable
+    public mutating func reserve<E>(minimum minimumCapacity: Tagged<E, Cardinal>)
+    where
+        S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
+    {
+        store.reserve(minimum: minimumCapacity)
+    }
+
+    @available(*, deprecated, renamed: "reserve(minimum:)")
     @inlinable
     public mutating func reserveCapacity<E>(_ minimumCapacity: Tagged<E, Cardinal>)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
-        store.reserveCapacity(minimumCapacity)
+        reserve(minimum: minimumCapacity)
     }
 
     @inlinable
@@ -228,4 +260,11 @@ extension __Array where S: ~Copyable {
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear {
         try store.edit(body)
     }
+}
+
+extension __Array where S: ~Copyable {
+
+    /// Whether `removeAll(capacity:)` keeps the capacity or releases it.
+    @available(*, deprecated, renamed: "Buffer.Retention")
+    public typealias Retention = __BufferRetention
 }

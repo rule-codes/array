@@ -1,6 +1,6 @@
 public import Buffer
 public import Buffer_Linear
-public import Buffer_Shared
+public import Buffer_Sharing
 public import Cardinal
 internal import Index
 public import Memory

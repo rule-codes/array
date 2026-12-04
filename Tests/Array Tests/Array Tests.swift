@@ -1,7 +1,7 @@
 import Array
 import Buffer
 import Buffer_Linear
-import Buffer_Shared
+import Buffer_Sharing
 import Index
 import Memory
 import Memory_Allocator
@@ -209,11 +209,11 @@ struct `Array Tests` {
         }
 
         @Test
-        func `removeAll on both columns; capacity .keep preserves slots`() {
+        func `removeAll on both columns; capacity .kept preserves slots`() {
             var a = MoveArray<Int>(initialCapacity: 4)
             a.append(1)
             a.append(2)
-            a.removeAll(capacity: .keep)
+            a.removeAll(capacity: .kept)
             let aEmpty = a.isEmpty
             #expect(aEmpty)
             let aCapacityKept = a.capacity >= Index<Int>.Count(4)
@@ -230,10 +230,10 @@ struct `Array Tests` {
         }
 
         @Test
-        func `removeAll with capacity .release gives the storage back; .keep on the shared column keeps it`() {
+        func `removeAll with capacity .released gives the storage back; .kept on the shared column keeps it`() {
             var a = MoveArray<Int>(initialCapacity: 4)
             a.append(1)
-            a.removeAll(capacity: .release)
+            a.removeAll(capacity: .released)
             let aEmpty = a.isEmpty
             #expect(aEmpty)
             let aCapacity = a.capacity
@@ -242,7 +242,7 @@ struct `Array Tests` {
             var c = CoWArray<Int>(initialCapacity: 4)
             c.append(1)
             let d = c
-            c.removeAll(capacity: .keep)
+            c.removeAll(capacity: .kept)
             let cEmpty = c.isEmpty
             let cCapacityKept = c.capacity >= Index<Int>.Count(4)
             let dCount = d.count
@@ -414,10 +414,10 @@ struct `Array Tests` {
         }
 
         @Test
-        func `reserveCapacity and reallocate on both columns`() {
+        func `reserve and reallocate on both columns`() {
             var a = MoveArray<Int>(initialCapacity: 1)
             a.append(1)
-            a.reserveCapacity(Index<Int>.Count(8))
+            a.reserve(minimum: Index<Int>.Count(8))
             let aCapacityOK = a.capacity >= Index<Int>.Count(8)
             #expect(aCapacityOK)
             a.reallocate(capacity: Index<Int>.Count(1))
@@ -429,7 +429,7 @@ struct `Array Tests` {
             var c = CoWArray<Int>(initialCapacity: 1)
             c.append(2)
             let sibling = c
-            c.reserveCapacity(Index<Int>.Count(8))
+            c.reserve(minimum: Index<Int>.Count(8))
             let cCapacityOK = c.capacity >= Index<Int>.Count(8)
             #expect(cCapacityOK)
             let siblingValue = sibling[0]
