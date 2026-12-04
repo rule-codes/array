@@ -1,11 +1,11 @@
 public import Buffer
 public import Buffer_Linear
+public import Buffer_Shared
 public import Cardinal
 internal import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Buffer_Shared
 public import Storage
 public import Tagged
 

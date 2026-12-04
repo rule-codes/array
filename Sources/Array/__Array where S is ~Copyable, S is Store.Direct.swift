@@ -1,4 +1,3 @@
-public import Array_Primitive
 public import Buffer
 public import Buffer_Linear
 public import Memory_Allocator

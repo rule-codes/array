@@ -1,11 +1,11 @@
 import Array
 import Buffer
 import Buffer_Linear
+import Buffer_Shared
 import Index
 import Memory
 import Memory_Allocator
 import Ordinal
-import Buffer_Shared
 import Storage
 import Tagged
 import Testing
@@ -209,11 +209,11 @@ struct `Array Tests` {
         }
 
         @Test
-        func `removeAll on both columns; keepingCapacity preserves slots`() {
+        func `removeAll on both columns; capacity .keep preserves slots`() {
             var a = MoveArray<Int>(initialCapacity: 4)
             a.append(1)
             a.append(2)
-            a.removeAll(keepingCapacity: true)
+            a.removeAll(capacity: .keep)
             let aEmpty = a.isEmpty
             #expect(aEmpty)
             let aCapacityKept = a.capacity >= Index<Int>.Count(4)
@@ -226,6 +226,28 @@ struct `Array Tests` {
             let cEmpty = c.isEmpty
             let dCount = d.count
             #expect(cEmpty)
+            #expect(dCount == Index<Int>.Count(1))
+        }
+
+        @Test
+        func `removeAll with capacity .release gives the storage back; .keep on the shared column keeps it`() {
+            var a = MoveArray<Int>(initialCapacity: 4)
+            a.append(1)
+            a.removeAll(capacity: .release)
+            let aEmpty = a.isEmpty
+            #expect(aEmpty)
+            let aCapacity = a.capacity
+            #expect(aCapacity == .zero)
+
+            var c = CoWArray<Int>(initialCapacity: 4)
+            c.append(1)
+            let d = c
+            c.removeAll(capacity: .keep)
+            let cEmpty = c.isEmpty
+            let cCapacityKept = c.capacity >= Index<Int>.Count(4)
+            let dCount = d.count
+            #expect(cEmpty)
+            #expect(cCapacityKept)
             #expect(dCount == Index<Int>.Count(1))
         }
 

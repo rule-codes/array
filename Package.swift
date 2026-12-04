@@ -13,15 +13,7 @@ let package = Package(
     ],
     products: [
 
-        .library(name: "Array Primitive", targets: ["Array Primitive"]),
-
-        .library(name: "Array Protocol", targets: ["Array Protocol"]),
-
-        .library(name: "Array Small Primitive", targets: ["Array Small Primitive"]),
-
-        .library(name: "Array", targets: ["Array"]),
-
-        .library(name: "Array Test Support", targets: ["Array Test Support"]),
+        .library(name: "Array", targets: ["Array"])
     ],
     dependencies: [
         .package(
@@ -79,87 +71,35 @@ let package = Package(
     targets: [
 
         .target(
-            name: "Array Primitive",
-            dependencies: [
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Store", package: "store"),
-                .product(name: "Buffer Shared", package: "buffer"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Memory Allocator Protocol", package: "memory"),
-                .product(name: "Index", package: "index"),
-            ]
-        ),
-
-        .target(
-            name: "Array Protocol",
-            dependencies: [
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .target(name: "Array Primitive"),
-                .product(name: "Collection", package: "collection"),
-                .product(name: "Index", package: "index"),
-            ]
-        ),
-
-        .target(
-            name: "Array Small Primitive",
-            dependencies: [
-                .target(name: "Array Primitive"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Store", package: "store"),
-                .product(name: "Storage", package: "storage"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Memory Small", package: "memory"),
-            ]
-        ),
-
-        .target(
             name: "Array",
             dependencies: [
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "Tagged", package: "tagged"),
-                .target(name: "Array Primitive"),
-                .target(name: "Array Protocol"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Index", package: "index"),
                 .product(name: "Store", package: "store"),
-                .product(name: "Buffer Shared", package: "buffer"),
-                .product(name: "Memory Allocator", package: "memory"),
-                .product(name: "Memory Allocator Protocol", package: "memory"),
-                .product(name: "Buffer", package: "buffer"),
-                .product(name: "Span", package: "span"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
+                .product(name: "Memory Allocator", package: "memory"),
+                .product(name: "Memory Allocator Protocol", package: "memory"),
+                .product(name: "Memory Small", package: "memory"),
+                .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Span", package: "span"),
                 .product(name: "Collection", package: "collection"),
-                .product(name: "Index", package: "index"),
                 .product(name: "Sequence", package: "sequence"),
                 .product(name: "Iterator", package: "iterator"),
-                .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
             ]
-        ),
-
-        .target(
-            name: "Array Test Support",
-            dependencies: [
-                .target(name: "Array"),
-                .product(name: "Buffer Test Support", package: "buffer"),
-                .product(name: "Ordinal Test Support", package: "ordinal"),
-            ],
-            path: "Tests/Support"
         ),
 
         .testTarget(
             name: "Array Tests",
             dependencies: [
                 .target(name: "Array"),
-                .target(name: "Array Test Support"),
+                .product(name: "Buffer Test Support", package: "buffer"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ordinal", package: "ordinal"),
             ]

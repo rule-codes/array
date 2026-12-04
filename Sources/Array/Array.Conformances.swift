@@ -1,5 +1,3 @@
-public import Array_Primitive
-public import Array_Protocol
 public import Buffer
 internal import Buffer_Linear
 public import Iterator

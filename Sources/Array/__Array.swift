@@ -1,12 +1,11 @@
-public import Array_Primitive
 public import Buffer
 public import Buffer_Linear
+public import Buffer_Shared
 public import Cardinal
 internal import Index
 public import Memory
 public import Memory_Allocator
 public import Memory_Allocator_Protocol
-public import Buffer_Shared
 public import Standard_Library_Extensions_Span
 public import Storage
 public import Tagged
@@ -46,22 +45,36 @@ extension __Array where S: ~Copyable {
     @inlinable
 
     public mutating func removeAll<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        keepingCapacity: Bool = false
+        capacity: Retention = .release
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear {
-        store.removeAll(keepingCapacity: keepingCapacity)
+        store.removeAll()
+        switch capacity {
+        case .keep:
+            break
+
+        case .release:
+            store = S(minimumCapacity: Tagged<E, Cardinal>.zero)
+        }
     }
 
     @inlinable
 
-    public mutating func removeAll<E>(keepingCapacity: Bool = false)
+    public mutating func removeAll<E>(capacity: Retention = .release)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
-        let capacity: Tagged<E, Cardinal> = keepingCapacity ? store.capacity : .zero
+        let minimumCapacity: Tagged<E, Cardinal>
+        switch capacity {
+        case .keep:
+            minimumCapacity = store.capacity
+
+        case .release:
+            minimumCapacity = .zero
+        }
         self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear(
-                minimumCapacity: capacity
+                minimumCapacity: minimumCapacity
             )
         )
     }
