@@ -5,7 +5,6 @@ import Buffer_Sharing
 import Buffer_Test_Support
 import Index
 import Memory
-import Memory_Allocator
 import Ordinal
 import Storage
 import Tagged

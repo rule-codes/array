@@ -4,7 +4,6 @@ import Buffer_Linear
 import Buffer_Sharing
 import Index
 import Memory
-import Memory_Allocator
 import Ordinal
 import Storage
 import Tagged
