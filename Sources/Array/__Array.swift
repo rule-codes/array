@@ -31,9 +31,6 @@ extension __Array where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
-        // Sound in every build configuration: `Buffer.Shared` is `Copyable`
-        // only where `Element: Copyable`, so a move-only column cannot be
-        // copied and its box is always uniquely referenced here.
         store.append(assumingUnique: element)
     }
 }

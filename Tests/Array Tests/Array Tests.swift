@@ -360,7 +360,7 @@ struct `Array Tests` {
 
         @Test
         func `drain sweeps every size under growth and mixed prior operations`() {
-            (0...12).forEach { size in
+            for size in 0...12 {
                 var a = MoveArray<Int>(initialCapacity: 2)
                 var model: [Int] = Swift::Array(0..<size)
                 for value in model {
@@ -445,7 +445,7 @@ struct `Array Tests` {
             do {
                 let span: Swift::Span<Int> = a.span
 
-                for i in 0..<span.count { sum += span[i] }
+                for i in span.indices { sum += span[i] }
             }
             #expect(sum == 6)
             do {
@@ -465,7 +465,7 @@ struct `Array Tests` {
             let sum = a.withSpan { span in
                 var acc = 0
 
-                for i in 0..<span.count { acc += span[i] }
+                for i in span.indices { acc += span[i] }
                 return acc
             }
             #expect(sum == 3)
@@ -554,7 +554,7 @@ struct `Array Tests` {
             let total: Int = a.edit { span in
                 var acc = 0
 
-                for i in 0..<span.count { acc += span[i] }
+                for i in span.indices { acc += span[i] }
                 return acc
             }
             #expect(total == 6)
