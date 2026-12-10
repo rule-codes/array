@@ -194,6 +194,8 @@ extension __Array where S: ~Copyable {
 
     @unsafe
     @inlinable
+    // swift-linter:disable:next unsafe pointer in public signature
+    // REASON: the JSON decoder and the RFC 8259 token reader scan the bytes by pointer
     public func withUnsafeBufferPointer<E, R, Failure: Swift::Error>(
         _ body: (UnsafeBufferPointer<E>) throws(Failure) -> R
     ) throws(Failure) -> R
@@ -255,11 +257,4 @@ extension __Array where S: ~Copyable {
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear {
         try store.edit(body)
     }
-}
-
-extension __Array where S: ~Copyable {
-
-    /// Whether `removeAll(capacity:)` keeps the capacity or releases it.
-    @available(*, deprecated, renamed: "Buffer.Retention")
-    public typealias Retention = __BufferRetention
 }
