@@ -14,6 +14,3 @@ public protocol __ArrayProtocol: Collection.Bidirectional & ~Copyable {
 
     subscript(_ position: Index) -> Element { get set }
 }
-
-@available(*, deprecated, renamed: "__ArrayProtocol")
-public typealias Indexable = __ArrayProtocol

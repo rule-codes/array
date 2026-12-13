@@ -29,6 +29,7 @@ private enum Probe {}
 
 extension Probe {
 
+    // SAFETY: only the tests of the serialized suite `Array Tests` touch this record, one at a time.
     nonisolated(unsafe) fileprivate static var _destroyed: [Int] = []
     fileprivate static func reset() { unsafe _destroyed = [] }
     fileprivate static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
@@ -40,7 +41,7 @@ private typealias HeapColumn<E: ~Copyable> =
 
 private typealias SharedColumn<E: ~Copyable> = Buffer<HeapColumn<E>>.Shared
 
-private typealias MoveArray<E: ~Copyable> = Array::Array<E>
+private typealias MoveArray<E: ~Copyable> = __Array<HeapColumn<E>>
 
 private typealias CoWArray<E: ~Copyable> = __Array<SharedColumn<E>>
 

@@ -97,7 +97,7 @@ extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
         store.unshare()
         let end: Index::Index<S.Element> = count.map(Ordinal.init)
 
-        do {
+        do throws(Ordinal.Error) {
             let last = try end.predecessor.exact()
             return store.move(at: last)
         } catch {
@@ -147,7 +147,7 @@ extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
         while !isEmpty {
             let end: Index::Index<S.Element> = count.map(Ordinal.init)
 
-            do {
+            do throws(Ordinal.Error) {
                 let last = try end.predecessor.exact()
                 body(store.move(at: last))
             } catch {
