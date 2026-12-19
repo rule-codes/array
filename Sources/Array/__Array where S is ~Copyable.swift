@@ -153,8 +153,6 @@ extension __Array where S: ~Copyable {
 
     @unsafe
     @inlinable
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: the JSON decoder and the RFC 8259 token reader scan the bytes by pointer
     public func withUnsafeBufferPointer<E, R, Failure: Swift::Error>(
         _ body: (UnsafeBufferPointer<E>) throws(Failure) -> R
     ) throws(Failure) -> R
