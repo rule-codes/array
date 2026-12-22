@@ -43,11 +43,11 @@ extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
     @inlinable
     public subscript(_ index: Index::Index<S.Element>) -> S.Element {
         _read {
-            precondition(index < count, "Index out of bounds")
+            precondition(index < count)
             yield store[index]
         }
         _modify {
-            precondition(index < count, "Index out of bounds")
+            precondition(index < count)
             store.unshare()
             yield &store[index]
         }
@@ -55,7 +55,7 @@ extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 
     @inlinable
     public func withElement<R>(at index: Index::Index<S.Element>, _ body: (borrowing S.Element) -> R) -> R {
-        precondition(index < count, "Index out of bounds")
+        precondition(index < count)
         return body(store[index])
     }
 }
@@ -101,13 +101,13 @@ extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
             let last = try end.predecessor.exact()
             return store.move(at: last)
         } catch {
-            preconditionFailure("Non-empty array has a last index: \(error)")
+            preconditionFailure()
         }
     }
 
     @inlinable
     public mutating func remove(at index: Index::Index<S.Element>) -> S.Element {
-        precondition(index < count, "Index out of bounds")
+        precondition(index < count)
         store.unshare()
         return _removeShiftingDown(at: index)
     }
@@ -126,7 +126,7 @@ extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
 
     @inlinable
     public mutating func swap(at i: Index::Index<S.Element>, with j: Index::Index<S.Element>) {
-        precondition(i < count && j < count, "Index out of bounds")
+        precondition(i < count && j < count)
         guard i != j else { return }
         store.unshare()
         store.swapAt(i, j)
@@ -151,7 +151,7 @@ extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
                 let last = try end.predecessor.exact()
                 body(store.move(at: last))
             } catch {
-                preconditionFailure("Non-empty array has a last index: \(error)")
+                preconditionFailure()
             }
         }
     }

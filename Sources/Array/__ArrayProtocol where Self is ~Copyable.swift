@@ -25,7 +25,7 @@ extension __ArrayProtocol where Self: ~Copyable, Index == Index::Index<Element> 
         do throws(Ordinal.Error) {
             return try i.predecessor.exact()
         } catch {
-            preconditionFailure("Index has a predecessor: \(error)")
+            preconditionFailure()
         }
     }
 }

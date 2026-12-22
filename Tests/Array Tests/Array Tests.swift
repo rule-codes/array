@@ -434,6 +434,37 @@ struct `Array Tests` {
             #expect(cCapacityOK)
             let siblingValue = sibling[0]
             #expect(siblingValue == 2)
+            c.reallocate(capacity: Index<Int>.Count(1))
+            #expect(c.capacity == Index<Int>.Count(1))
+            #expect(c[0] == 2)
+            #expect(sibling.capacity == Index<Int>.Count(1))
+        }
+
+        @Test
+        func `a clone with a capacity keeps the elements in storage of that size`() {
+            var a = MoveArray<Int>(initialCapacity: 2)
+            a.append(4)
+            a.append(5)
+            var c = a.clone(capacity: Index<Int>.Count(8))
+            c[0] = 40
+            let capacity = c.capacity
+            #expect(capacity == Index<Int>.Count(8))
+            let copied = [c[0], c[1]]
+            #expect(copied == [40, 5])
+            let original = a[0]
+            #expect(original == 4)
+        }
+
+        @Test
+        func `generic code borrows an element through the array protocol`() {
+            func value<A: Array<Item>.`Protocol` & ~Copyable>(in array: borrowing A, at index: A.Index) -> Int where A.Element == Item {
+                array.withElement(at: index) { $0.value }
+            }
+            var a = MoveArray<Item>(initialCapacity: 2)
+            a.append(Item(1, value: 10))
+            a.append(Item(2, value: 20))
+            let last = value(in: a, at: a.index(before: a.endIndex))
+            #expect(last == 20)
         }
 
         @Test
