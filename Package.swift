@@ -74,10 +74,8 @@ let package = Package(
             name: "Array",
             dependencies: [
                 .product(name: "Standard Library Extensions Span", package: "standard-library-extensions"),
-                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Store", package: "store"),
                 .product(name: "Storage", package: "storage"),
