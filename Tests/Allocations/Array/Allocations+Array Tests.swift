@@ -40,6 +40,18 @@
             }
         }
 
+        // CEILING: A shared array holds a reference-counted box, and the box holds the elements' storage.
+        @Test
+        func `Array init shared initial capacity by hand`() {
+            Self.record(
+                "__Array.init(initialCapacity: Tagged<E, Cardinal>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
+                expected: 2
+            ) {
+                let made = Shared(initialCapacity: 4)
+                Benchmark.consume(made.capacity)
+            }
+        }
+
         @Test
         func `Array init capacity initializing by hand`() {
             Self.record("__Array.init(capacity:initializingWith:)", expected: 1) {
