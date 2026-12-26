@@ -114,10 +114,25 @@
 
         @Test
         func `Array append by hand`() {
-            Self.record("__Array.append(_:)", expected: 0) {
+            Self.record(
+                "__Array.append(_: E) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear",
+                expected: 0
+            ) {
                 Self.scratch.append(3)
                 Benchmark.consume(Self.scratch.pop())
             }
+        }
+
+        @Test
+        func `Array append shared by hand`() {
+            var array = Shared(initialCapacity: 4)
+            Self.record(
+                "__Array.append(_: E) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
+                expected: 0
+            ) {
+                array.append(3)
+            }
+            Benchmark.consume(array.count)
         }
 
         @Test
@@ -162,26 +177,86 @@
 
         @Test
         func `Array remove all by hand`() {
-            Self.record("__Array.removeAll(capacity:)", expected: 0) {
+            Self.record(
+                "__Array.removeAll(capacity: Buffer.Retention) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear",
+                expected: 0
+            ) {
                 Self.scratch.append(9)
                 Self.scratch.removeAll(capacity: .kept)
             }
         }
 
         @Test
+        func `Array remove all shared by hand`() {
+            var array = Shared(initialCapacity: 4)
+            Self.record(
+                "__Array.removeAll(capacity: Buffer.Retention) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
+                expected: 2
+            ) {
+                array.removeAll(capacity: .kept)
+            }
+            Benchmark.consume(array.count)
+        }
+
+        @Test
         func `Array reserve by hand`() {
-            Self.record("__Array.reserve(minimum:)", expected: 0) { Self.scratch.reserve(minimum: 2) }
+            Self.record(
+                "__Array.reserve(minimum: Tagged<E, Cardinal>) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear",
+                expected: 0
+            ) {
+                Self.scratch.reserve(minimum: 2)
+            }
+        }
+
+        @Test
+        func `Array reserve shared by hand`() {
+            var array = Shared(initialCapacity: 4)
+            Self.record(
+                "__Array.reserve(minimum: Tagged<E, Cardinal>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
+                expected: 0
+            ) {
+                array.reserve(minimum: 2)
+            }
+            Benchmark.consume(array.capacity)
         }
 
         @Test
         func `Array reallocate by hand`() {
-            Self.record("__Array.reallocate(capacity:)", expected: 1) { Self.scratch.reallocate(capacity: 4) }
+            Self.record(
+                "__Array.reallocate(capacity: Tagged<E, Cardinal>) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear",
+                expected: 1
+            ) {
+                Self.scratch.reallocate(capacity: 4)
+            }
+        }
+
+        @Test
+        func `Array reallocate shared by hand`() {
+            var array = Shared(initialCapacity: 4)
+            Self.record(
+                "__Array.reallocate(capacity: Tagged<E, Cardinal>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
+                expected: 1
+            ) {
+                array.reallocate(capacity: 8)
+            }
+            Benchmark.consume(array.capacity)
         }
 
         @Test
         func `Array clone by hand`() {
-            Self.record("__Array.clone()", expected: 1) {
+            Self.record(
+                "__Array.clone() where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear",
+                expected: 1
+            ) {
                 let made = Self.filled.clone()
+                Benchmark.consume(made.count)
+            }
+        }
+
+        @Test
+        func `Array clone shared by hand`() {
+            Self.record("__Array.clone() where S: Copyable, S: Store.`Protocol`", expected: 2) {
+                let made = Self.shared.clone()
                 Benchmark.consume(made.count)
             }
         }
