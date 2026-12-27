@@ -1,0 +1,23 @@
+[
+  {
+    "place": "Sources/Array/__Array+Sequence.Borrowing.Protocol.swift subscript precondition",
+    "digest": "9e78cfea224a1e3a-7e6812ec2be10ddc",
+    "claim": "precondition",
+    "reason": "__ArrayProtocol fixes the signature of the subscript, a get and a set that can neither fail nor return nothing. The position must be below the count; element(at:) and withElement(at:_:) answer nil instead. The exit test reading the position at the count stops the process holds the boundary.",
+    "writer": 9858
+  },
+  {
+    "place": "Sources/Array/__Array+Sequence.Borrowing.Protocol.swift subscript precondition",
+    "digest": "7ef096488fcea4dc-91296fbb27d85fcd",
+    "claim": "precondition",
+    "reason": "__ArrayProtocol fixes the signature of the subscript, a get and a set that can neither fail nor return nothing. The position must be below the count; element(at:) and withElement(at:_:) answer nil instead. The exit test writing the position at the count stops the process holds the boundary.",
+    "writer": 9858
+  },
+  {
+    "place": "Sources/Array/__ArrayProtocol where Self is ~Copyable.swift index precondition",
+    "digest": "094a6314ef07df27-ddff540f152d1729",
+    "claim": "precondition",
+    "reason": "Collection.Bidirectional fixes the signature of index(before:), which can neither fail nor return nothing, and the start has no position before it. The exit test the index before the start stops the process holds the boundary.",
+    "writer": 9858
+  }
+]

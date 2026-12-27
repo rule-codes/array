@@ -3,8 +3,9 @@ import Index
 extension __ArrayProtocol where Self: ~Copyable {
 
     @inlinable
-    public func withElement<R>(at index: Index, _ body: (borrowing Element) -> R) -> R {
-        body(self[index])
+    public func withElement<R>(at index: Index, _ body: (borrowing Element) -> R) -> R? {
+        guard startIndex <= index, index < endIndex else { return nil }
+        return body(self[index])
     }
 }
 

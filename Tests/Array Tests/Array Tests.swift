@@ -5,35 +5,25 @@ import Buffer_Sharing
 import Index
 import Memory
 import Ordinal
+import Standard_Library_Extensions_Test_Support
 import Storage
 import Tagged
 import Testing
 
+private final class Log {
+    var destroyed: [Int] = []
+}
+
 private struct Item: ~Copyable {
     let id: Int
     var value: Int
-    init(_ id: Int, value: Int = 0) {
+    let log: Log
+    init(_ id: Int, value: Int = 0, log: Log = Log()) {
         self.id = id
         self.value = value
+        self.log = log
     }
-    deinit { Probe.recordDestroy(id) }
-}
-
-private final class Payload {
-    let id: Int
-    init(_ id: Int) { self.id = id }
-    deinit { Probe.recordDestroy(id) }
-}
-
-private enum Probe {}
-
-extension Probe {
-
-    // SAFETY: only the tests of the serialized suite `Array Tests` touch this record, one at a time.
-    nonisolated(unsafe) fileprivate static var _destroyed: [Int] = []
-    fileprivate static func reset() { unsafe _destroyed = [] }
-    fileprivate static func recordDestroy(_ id: Int) { unsafe _destroyed.append(id) }
-    fileprivate static var destroyedSorted: [Int] { unsafe _destroyed.sorted() }
+    deinit { log.destroyed.append(id) }
 }
 
 private typealias HeapColumn<E: ~Copyable> =
@@ -56,7 +46,7 @@ where C.Element == Item, C.Index == Index<Item> {
     return total
 }
 
-@Suite(.serialized)
+@Suite
 struct `Array Tests` {
 
     @Suite struct Unit {
@@ -79,12 +69,14 @@ struct `Array Tests` {
             a.append(1)
             a.append(2)
             a.append(3)
-            a.swap(at: 0, with: 2)
+            let swapped = a.swap(at: 0, with: 2)
+            #expect(swapped)
             let e0 = a[0]
             let e2 = a[2]
             #expect(e0 == 3)
             #expect(e2 == 1)
-            a.swap(at: 1, with: 1)
+            let kept = a.swap(at: 1, with: 1)
+            #expect(kept)
             let e1 = a[1]
             #expect(e1 == 2)
         }
@@ -182,7 +174,8 @@ struct `Array Tests` {
             a.append(2)
             a.append(3)
             let b = a
-            a.swap(at: 0, with: 2)
+            let swapped = a.swap(at: 0, with: 2)
+            #expect(swapped)
             let a0 = a[0]
             let a2 = a[2]
             let b0 = b[0]
@@ -273,6 +266,102 @@ struct `Array Tests` {
             let c0 = c[0]
             #expect(a0 == 1)
             #expect(c0 == 99)
+        }
+
+        @Test
+        func `pop on an empty array gives nil on both columns`() {
+            var a = MoveArray<Int>(initialCapacity: 2)
+            let none = a.pop()
+            #expect(none == nil)
+            var c = CoWArray<Int>(initialCapacity: 2)
+            c.append(1)
+            let only = c.pop()
+            #expect(only == 1)
+            let after = c.pop()
+            #expect(after == nil)
+        }
+
+        @Test
+        func `remove, swap and withElement refuse the position at the count and leave the array as it was`() {
+            var a = MoveArray<Int>(initialCapacity: 4)
+            a.append(1)
+            a.append(2)
+            let removed = a.remove(at: 2)
+            #expect(removed == nil)
+            let right = a.swap(at: 0, with: 2)
+            #expect(!right)
+            let left = a.swap(at: 2, with: 0)
+            #expect(!left)
+            let seen = a.withElement(at: 2) { $0 }
+            #expect(seen == nil)
+            let kept = [a[0], a[1]]
+            #expect(kept == [1, 2])
+            let count = a.count
+            #expect(count == Index<Int>.Count(2))
+        }
+
+        @Test
+        func `an offset that leads before the first position gives nil`() {
+            var a = MoveArray<Int>(initialCapacity: 2)
+            a.append(1)
+            let before = a.element(at: 0, offsetBy: -1)
+            #expect(before == nil)
+        }
+
+        @Test
+        func `pop on a shared column leaves its sibling whole`() {
+            var a = CoWArray<Int>(initialCapacity: 2)
+            a.append(1)
+            a.append(2)
+            let b = a
+            let popped = a.pop()
+            #expect(popped == 2)
+            #expect(b.count == Index<Int>.Count(2))
+            #expect(b[1] == 2)
+        }
+
+        @Test
+        func `a clone has storage of its own before anything is written`() {
+            func address(of array: CoWArray<Int>) -> UInt {
+                array.withSpan { span in
+                    span.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) }
+                }
+            }
+            var a = CoWArray<Int>(initialCapacity: 2)
+            a.append(1)
+            let copy = a
+            #expect(address(of: copy) == address(of: a))
+            let clone = a.clone()
+            #expect(address(of: clone) != address(of: a))
+            #expect(clone == a)
+        }
+
+        @Test(.hang)
+        func `reading the position at the count stops the process`() async {
+            await #expect(processExitsWith: .failure) {
+                var a = MoveArray<Int>(initialCapacity: 4)
+                a.append(1)
+                let value = a[1]
+                #expect(value == value)
+            }
+        }
+
+        @Test(.hang)
+        func `writing the position at the count stops the process`() async {
+            await #expect(processExitsWith: .failure) {
+                var a = MoveArray<Int>(initialCapacity: 4)
+                a.append(1)
+                a[1] = 2
+            }
+        }
+
+        @Test(.hang)
+        func `the index before the start stops the process`() async {
+            await #expect(processExitsWith: .failure) {
+                let a = MoveArray<Int>(initialCapacity: 4)
+                let before = a.index(before: a.startIndex)
+                #expect(before == a.startIndex)
+            }
         }
 
         @Test
@@ -378,7 +467,8 @@ struct `Array Tests` {
                     #expect(removed == expected)
                 }
                 if model.count > 1 {
-                    a.swap(at: 0, with: Index<Int>(Ordinal(UInt(model.endIndex - 1))))
+                    let swapped = a.swap(at: 0, with: Index<Int>(Ordinal(UInt(model.endIndex - 1))))
+                    #expect(swapped)
                     model.swapAt(0, model.endIndex - 1)
                 }
 
@@ -392,11 +482,11 @@ struct `Array Tests` {
 
         @Test
         func `move-only elements append, mutate via withElement, and tear down once`() {
-            Probe.reset()
+            let log = Log()
             do {
                 var a = MoveArray<Item>(initialCapacity: 2)
-                a.append(Item(1, value: 10))
-                a.append(Item(2, value: 20))
+                a.append(Item(1, value: 10, log: log))
+                a.append(Item(2, value: 20, log: log))
                 let v = a.withElement(at: 1) { $0.value }
                 #expect(v == 20)
                 guard let taken = a.pop() else {
@@ -406,10 +496,10 @@ struct `Array Tests` {
                 let tid = taken.id
                 #expect(tid == 2)
                 _ = consume taken
-                let mid = Probe.destroyedSorted
+                let mid = log.destroyed.sorted()
                 #expect(mid == [2])
             }
-            let ds = Probe.destroyedSorted
+            let ds = log.destroyed.sorted()
             #expect(ds == [1, 2])
         }
 
@@ -457,7 +547,7 @@ struct `Array Tests` {
 
         @Test
         func `generic code borrows an element through the array protocol`() {
-            func value<A: Array<Item>.`Protocol` & ~Copyable>(in array: borrowing A, at index: A.Index) -> Int where A.Element == Item {
+            func value<A: Array<Item>.`Protocol` & ~Copyable>(in array: borrowing A, at index: A.Index) -> Int? where A.Element == Item {
                 array.withElement(at: index) { $0.value }
             }
             var a = MoveArray<Item>(initialCapacity: 2)
@@ -465,6 +555,10 @@ struct `Array Tests` {
             a.append(Item(2, value: 20))
             let last = value(in: a, at: a.index(before: a.endIndex))
             #expect(last == 20)
+            let first = value(in: a, at: a.startIndex)
+            #expect(first == 10)
+            let past = value(in: a, at: a.endIndex)
+            #expect(past == nil)
         }
 
         @Test
@@ -552,12 +646,12 @@ struct `Array Tests` {
 
         @Test
         func `move-only elements reach the span-bridged lattice`() {
-            Probe.reset()
+            let log = Log()
             do {
                 var a = MoveArray<Item>(initialCapacity: 3)
-                a.append(Item(1, value: 10))
-                a.append(Item(2, value: 20))
-                a.append(Item(3, value: 30))
+                a.append(Item(1, value: 10, log: log))
+                a.append(Item(2, value: 20, log: log))
+                a.append(Item(3, value: 30, log: log))
                 let total = latticeSum(a)
                 #expect(total == 60)
                 var walked = 0
@@ -566,7 +660,7 @@ struct `Array Tests` {
                 }
                 #expect(walked == 60)
             }
-            let ds = Probe.destroyedSorted
+            let ds = log.destroyed.sorted()
             #expect(ds == [1, 2, 3])
         }
 
