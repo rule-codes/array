@@ -31,7 +31,7 @@ extension __Array where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
-        store.append(assumingUnique: element)
+        store.append(element)
     }
 }
 
