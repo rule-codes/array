@@ -19,7 +19,7 @@ where S: Span.`Protocol` & Store.`Protocol` & Buffer.`Protocol` & ~Copyable {}
 extension __Array: __ArrayProtocol
 where S: Span.`Protocol` & Store.`Protocol` & Buffer.`Protocol` & ~Copyable {}
 
-extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
+extension __Array where S: Span.`Protocol` & Store.`Protocol` & Buffer.`Protocol` & ~Copyable {
 
     @inlinable
     public var count: Index::Index<S.Element>.Count {
@@ -38,7 +38,7 @@ extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
     }
 }
 
-extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
+extension __Array where S: Span.`Protocol` & Store.`Protocol` & Buffer.`Protocol` & ~Copyable {
 
     @inlinable
     public subscript(_ index: Index::Index<S.Element>) -> S.Element {
@@ -51,19 +51,12 @@ extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
             yield &store[index]
         }
     }
-
-    @inlinable
-    public func withElement<R>(at index: Index::Index<S.Element>, _ body: (borrowing S.Element) -> R) -> R? {
-        guard index < count else { return nil }
-        return body(store[index])
-    }
 }
 
 extension __Array
 where
-    S: ~Copyable,
-    S.Element: Copyable,
-    S: Store.`Protocol` & Buffer.`Protocol`
+    S: Span.`Protocol` & Store.`Protocol` & Buffer.`Protocol` & ~Copyable,
+    S.Element: Copyable
 {
 
     @inlinable
@@ -85,7 +78,7 @@ where
     }
 }
 
-extension __Array where S: ~Copyable, S: Store.`Protocol` & Buffer.`Protocol` {
+extension __Array where S: Span.`Protocol` & Store.`Protocol` & Buffer.`Protocol` & ~Copyable {
 
     @inlinable
     public mutating func pop() -> S.Element? {

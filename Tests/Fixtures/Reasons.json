@@ -1,23 +1,37 @@
 [
   {
     "place": "Sources/Array/__Array+Sequence.Borrowing.Protocol.swift subscript precondition",
-    "digest": "9e78cfea224a1e3a-7e6812ec2be10ddc",
+    "digest": "d4627b27c298ecb9-4da3adcb76b373f7",
     "claim": "precondition",
     "reason": "__ArrayProtocol fixes the signature of the subscript, a get and a set that can neither fail nor return nothing. The position must be below the count; element(at:) and withElement(at:_:) answer nil instead. The exit test reading the position at the count stops the process holds the boundary.",
     "writer": 9858
   },
   {
     "place": "Sources/Array/__Array+Sequence.Borrowing.Protocol.swift subscript precondition",
-    "digest": "7ef096488fcea4dc-91296fbb27d85fcd",
+    "digest": "2eef6809ca159a6e-5d18f3928b0902c3",
     "claim": "precondition",
     "reason": "__ArrayProtocol fixes the signature of the subscript, a get and a set that can neither fail nor return nothing. The position must be below the count; element(at:) and withElement(at:_:) answer nil instead. The exit test writing the position at the count stops the process holds the boundary.",
     "writer": 9858
   },
   {
     "place": "Sources/Array/__ArrayProtocol where Self is ~Copyable.swift index precondition",
-    "digest": "094a6314ef07df27-ddff540f152d1729",
+    "digest": "e68bb1a8ea147192-8c3abf6c1b4ca557",
     "claim": "precondition",
     "reason": "Collection.Bidirectional fixes the signature of index(before:), which can neither fail nor return nothing, and the start has no position before it. The exit test the index before the start stops the process holds the boundary.",
     "writer": 9858
+  },
+  {
+    "place": "Sources/Array/__Array+Sequence.Borrowing.Protocol.swift drain call",
+    "digest": "6ddb3f462006a41f-592dfe5cedf43289",
+    "claim": "safe",
+    "reason": "high starts one below the count and only falls, and the loop runs only while low is below high, so both positions are below the count. The extension asks its store for Span.Protocol, which gives the elements as one stretch from the first slot, so every slot below the count holds one.",
+    "writer": 10532
+  },
+  {
+    "place": "Sources/Array/Array.swift init call",
+    "digest": "4d509ab58f5d53f1-167c493d6b848037",
+    "claim": "precondition",
+    "reason": "The condition belongs to Ownership.Box.init(unchecked:strategy:), which __BufferShared.init(_:) calls for elements that need not be copyable: a copy of the box is written to only where the strategy can clone. A shared array of elements that are not copyable cannot be copied, and for copyable ones the box finds the clone at run time; the test a shared array made where the element need not be copyable is copied on a write holds that. Embedded Swift has no such lookup, so there a copy made in code generic over E: ~Copyable still stops at its first write.",
+    "writer": 10532
   }
 ]

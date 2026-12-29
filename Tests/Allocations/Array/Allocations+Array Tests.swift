@@ -88,14 +88,6 @@
         }
 
         @Test
-        func `Array with element by hand`() {
-            let filled = Self.filled()
-            Self.record("__Array.withElement(at:_:)", expected: 0) {
-                Benchmark.consume(filled.withElement(at: 1) { $0 })
-            }
-        }
-
-        @Test
         func `Array element at by hand`() {
             let filled = Self.filled()
             Self.record("__Array.element(at:)", expected: 0) { Benchmark.consume(filled.element(at: 1)) }

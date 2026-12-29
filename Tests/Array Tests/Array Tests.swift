@@ -256,6 +256,37 @@ struct `Array Tests` {
         }
 
         @Test
+        func `a shared array made where the element need not be copyable is copied on a write`() {
+            func made<E: ~Copyable>(of _: E.Type) -> CoWArray<E> { CoWArray<E>(initialCapacity: 2) }
+            var a = made(of: Int.self)
+            a.append(1)
+            let b = a
+            a.append(2)
+            #expect([a[0], a[1]] == [1, 2])
+            #expect(b.count == Index<Int>.Count(1))
+            #expect(b[0] == 1)
+        }
+
+        @Test
+        func `a shared array of elements that cannot be copied reads, removes and drains them`() {
+            var a = CoWArray<Item>(initialCapacity: 2)
+            for id in 1...4 { a.append(Item(id)) }
+            guard let first = a.remove(at: 0), let last = a.pop() else {
+                Issue.record("an array of four elements gave none")
+                return
+            }
+            let ids = [first.id, last.id]
+            #expect(ids == [1, 4])
+            let swapped = a.swap(at: 0, with: 1)
+            #expect(swapped)
+            let total = latticeSum(a)
+            #expect(total == 0)
+            var seen: [Int] = []
+            a.drain { seen.append($0.id) }
+            #expect(seen == [3, 2])
+        }
+
+        @Test
         func `generic clone always detaches the CoW column`() {
             var a = CoWArray<Int>(initialCapacity: 2)
             a.append(1)
