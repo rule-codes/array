@@ -50,13 +50,13 @@ extension __Array where S: ~Copyable {
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
-        let minimumCapacity: Tagged<E, Cardinal>
+        let minimumCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity
         switch retention {
         case .kept:
-            minimumCapacity = store.capacity
+            minimumCapacity = .init(clamping: store.capacity)
 
         case .released:
-            minimumCapacity = .zero
+            minimumCapacity = .init(clamping: .zero)
         }
         self.store = .init(
             Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear(
@@ -71,14 +71,14 @@ extension __Array where S: ~Copyable {
 
     @inlinable
     public mutating func reserve<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        minimum minimumCapacity: Tagged<E, Cardinal>
+        minimum minimumCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear {
         store.reserve(minimum: minimumCapacity)
     }
 
     @inlinable
-    public mutating func reserve<E>(minimum minimumCapacity: Tagged<E, Cardinal>)
+    public mutating func reserve<E>(minimum minimumCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
@@ -88,14 +88,14 @@ extension __Array where S: ~Copyable {
     @inlinable
 
     public mutating func reallocate<E: ~Copyable>(
-        capacity newCapacity: Tagged<E, Cardinal>
+        capacity newCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity
     )
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear {
         store.reallocate(capacity: newCapacity)
     }
 
     @inlinable
-    public mutating func reallocate<E>(capacity newCapacity: Tagged<E, Cardinal>)
+    public mutating func reallocate<E>(capacity newCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity)
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
@@ -112,7 +112,7 @@ extension __Array where S: ~Copyable {
     }
 
     @inlinable
-    public func clone<E>(capacity: Tagged<E, Cardinal>) -> Self
+    public func clone<E>(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity) -> Self
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear {
         Self(store: store.clone(capacity: capacity))
     }
@@ -182,7 +182,7 @@ extension __Array where S: ~Copyable {
     @inlinable
 
     public init<E: ~Copyable, Failure: Swift::Error>(
-        capacity: Tagged<E, Cardinal>,
+        capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity,
         initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
     ) throws(Failure)
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear {
@@ -197,7 +197,7 @@ extension __Array where S: ~Copyable {
     @inlinable
 
     public mutating func append<E: ~Copyable, Failure: Swift::Error>(
-        addingCapacity: Tagged<E, Cardinal>,
+        addingCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity,
         initializingWith initializer: (inout Span<E>.Output) throws(Failure) -> Void
     ) throws(Failure)
     where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear {

@@ -38,14 +38,14 @@ extension __Array where S: ~Copyable {
     @inlinable
 
     public init<E: ~Copyable, Resource: Memory.Growable & ~Copyable>(
-        initialCapacity: Tagged<E, Cardinal> = .zero
+        initialCapacity: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity = .init(clamping: .zero)
     )
     where S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear {
         self.init(store: S(minimumCapacity: initialCapacity))
     }
 
     @inlinable
-    public init<E>(initialCapacity: Tagged<E, Cardinal> = .zero)
+    public init<E>(initialCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity = .init(clamping: .zero))
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {
@@ -60,7 +60,7 @@ extension __Array where S: ~Copyable {
 
     @inlinable
 
-    public init<E: ~Copyable>(initialCapacity: Tagged<E, Cardinal> = .zero)
+    public init<E: ~Copyable>(initialCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity = .init(clamping: .zero))
     where
         S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared
     {

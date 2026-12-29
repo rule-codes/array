@@ -16,14 +16,14 @@
 
     extension Allocations {
         private static func filled() -> Unique {
-            var made = Unique(initialCapacity: 4)
+            var made = Unique(initialCapacity: .init(clamping: 4))
             made.append(1)
             made.append(2)
             return made
         }
 
         private static func shared() -> Shared {
-            var made = Shared(initialCapacity: 4)
+            var made = Shared(initialCapacity: .init(clamping: 4))
             made.append(1)
             made.append(2)
             return made
@@ -32,7 +32,7 @@
         @Test
         func `Array init initial capacity by hand`() {
             Self.record("__Array.init(initialCapacity:)", expected: 1) {
-                let made = Unique(initialCapacity: 4)
+                let made = Unique(initialCapacity: .init(clamping: 4))
                 Benchmark.consume(made.capacity)
             }
         }
@@ -41,10 +41,10 @@
         @Test
         func `Array init shared initial capacity by hand`() {
             Self.record(
-                "__Array.init(initialCapacity: Tagged<E, Cardinal>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
+                "__Array.init(initialCapacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
                 expected: 2
             ) {
-                let made = Shared(initialCapacity: 4)
+                let made = Shared(initialCapacity: .init(clamping: 4))
                 Benchmark.consume(made.capacity)
             }
         }
@@ -52,7 +52,7 @@
         @Test
         func `Array init capacity initializing by hand`() {
             Self.record("__Array.init(capacity:initializingWith:)", expected: 1) {
-                let made = Unique(capacity: 2) { output in output.append(1) }
+                let made = Unique(capacity: .init(clamping: 2)) { output in output.append(1) }
                 Benchmark.consume(made.count)
             }
         }
@@ -112,7 +112,7 @@
 
         @Test
         func `Array append by hand`() {
-            var scratch = Unique(initialCapacity: 4)
+            var scratch = Unique(initialCapacity: .init(clamping: 4))
             Self.record(
                 "__Array.append(_: E) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear",
                 expected: 0
@@ -124,7 +124,7 @@
 
         @Test
         func `Array append shared by hand`() {
-            var array = Shared(initialCapacity: 4)
+            var array = Shared(initialCapacity: .init(clamping: 4))
             Self.record(
                 "__Array.append(_: E) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
                 expected: 0
@@ -136,7 +136,7 @@
 
         @Test
         func `Array pop by hand`() {
-            var scratch = Unique(initialCapacity: 4)
+            var scratch = Unique(initialCapacity: .init(clamping: 4))
             Self.record("__Array.pop()", expected: 0) {
                 scratch.append(4)
                 Benchmark.consume(scratch.pop())
@@ -145,7 +145,7 @@
 
         @Test
         func `Array remove at by hand`() {
-            var scratch = Unique(initialCapacity: 4)
+            var scratch = Unique(initialCapacity: .init(clamping: 4))
             Self.record("__Array.remove(at:)", expected: 0) {
                 scratch.append(5)
                 Benchmark.consume(scratch.remove(at: 0))
@@ -154,7 +154,7 @@
 
         @Test
         func `Array drain by hand`() {
-            var scratch = Unique(initialCapacity: 4)
+            var scratch = Unique(initialCapacity: .init(clamping: 4))
             Self.record("__Array.drain(_:)", expected: 0) {
                 scratch.append(6)
                 scratch.drain { Benchmark.consume($0) }
@@ -163,16 +163,16 @@
 
         @Test
         func `Array append adding capacity by hand`() {
-            var scratch = Unique(initialCapacity: 4)
+            var scratch = Unique(initialCapacity: .init(clamping: 4))
             Self.record("__Array.append(addingCapacity:initializingWith:)", expected: 0) {
-                scratch.append(addingCapacity: 1) { output in output.append(7) }
+                scratch.append(addingCapacity: .init(clamping: 1)) { output in output.append(7) }
                 Benchmark.consume(scratch.pop())
             }
         }
 
         @Test
         func `Array edit by hand`() {
-            var scratch = Unique(initialCapacity: 4)
+            var scratch = Unique(initialCapacity: .init(clamping: 4))
             Self.record("__Array.edit(_:)", expected: 0) {
                 scratch.edit { output in output.append(8) }
                 Benchmark.consume(scratch.pop())
@@ -181,7 +181,7 @@
 
         @Test
         func `Array remove all by hand`() {
-            var scratch = Unique(initialCapacity: 4)
+            var scratch = Unique(initialCapacity: .init(clamping: 4))
             Self.record(
                 "__Array.removeAll(capacity: Buffer.Retention) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear",
                 expected: 0
@@ -193,7 +193,7 @@
 
         @Test
         func `Array remove all shared by hand`() {
-            var array = Shared(initialCapacity: 4)
+            var array = Shared(initialCapacity: .init(clamping: 4))
             Self.record(
                 "__Array.removeAll(capacity: Buffer.Retention) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
                 expected: 2
@@ -205,46 +205,46 @@
 
         @Test
         func `Array reserve by hand`() {
-            var scratch = Unique(initialCapacity: 4)
+            var scratch = Unique(initialCapacity: .init(clamping: 4))
             Self.record(
-                "__Array.reserve(minimum: Tagged<E, Cardinal>) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear",
+                "__Array.reserve(minimum: Storage<Memory.Allocator<Resource>>.Contiguous<E>.Capacity) where Resource: Memory.Growable, S == Buffer<Storage<Memory.Allocator<Resource>>.Contiguous<E>>.Linear",
                 expected: 0
             ) {
-                scratch.reserve(minimum: 2)
+                scratch.reserve(minimum: .init(clamping: 2))
             }
         }
 
         @Test
         func `Array reserve shared by hand`() {
-            var array = Shared(initialCapacity: 4)
+            var array = Shared(initialCapacity: .init(clamping: 4))
             Self.record(
-                "__Array.reserve(minimum: Tagged<E, Cardinal>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
+                "__Array.reserve(minimum: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
                 expected: 0
             ) {
-                array.reserve(minimum: 2)
+                array.reserve(minimum: .init(clamping: 2))
             }
             Benchmark.consume(array.capacity)
         }
 
         @Test
         func `Array reallocate by hand`() {
-            var scratch = Unique(initialCapacity: 4)
+            var scratch = Unique(initialCapacity: .init(clamping: 4))
             Self.record(
-                "__Array.reallocate(capacity: Tagged<E, Cardinal>) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear",
+                "__Array.reallocate(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity) where S == Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear",
                 expected: 1
             ) {
-                scratch.reallocate(capacity: 4)
+                scratch.reallocate(capacity: .init(clamping: 4))
             }
         }
 
         @Test
         func `Array reallocate shared by hand`() {
-            var array = Shared(initialCapacity: 4)
+            var array = Shared(initialCapacity: .init(clamping: 4))
             Self.record(
-                "__Array.reallocate(capacity: Tagged<E, Cardinal>) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
+                "__Array.reallocate(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>.Capacity) where S == Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<E>>.Linear>.Shared",
                 expected: 1
             ) {
-                array.reallocate(capacity: 8)
+                array.reallocate(capacity: .init(clamping: 8))
             }
             Benchmark.consume(array.capacity)
         }
@@ -274,7 +274,7 @@
         func `Array clone capacity by hand`() {
             let filled = Self.filled()
             Self.record("__Array.clone(capacity:)", expected: 1) {
-                let made = filled.clone(capacity: 4)
+                let made = filled.clone(capacity: .init(clamping: 4))
                 Benchmark.consume(made.count)
             }
         }

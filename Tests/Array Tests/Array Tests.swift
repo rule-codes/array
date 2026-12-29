@@ -52,7 +52,7 @@ struct `Array Tests` {
     @Suite struct Unit {
         @Test
         func `direct column constructs empty with capacity`() {
-            let a = MoveArray<Int>(initialCapacity: 4)
+            let a = MoveArray<Int>(initialCapacity: .init(clamping: 4))
             let isEmpty = a.isEmpty
             let count = a.count
             #expect(isEmpty)
@@ -65,7 +65,7 @@ struct `Array Tests` {
 
         @Test
         func `swap exchanges elements in place`() {
-            var a = MoveArray<Int>(initialCapacity: 3)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 3))
             a.append(1)
             a.append(2)
             a.append(3)
@@ -83,7 +83,7 @@ struct `Array Tests` {
 
         @Test
         func `drain consumes front-to-back and empties the array`() {
-            var a = MoveArray<Int>(initialCapacity: 3)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 3))
             a.append(7)
             a.append(8)
             a.append(9)
@@ -96,7 +96,7 @@ struct `Array Tests` {
 
         @Test
         func `pinned clone copies the direct column into fresh storage`() {
-            var a = MoveArray<Int>(initialCapacity: 2)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 2))
             a.append(4)
             a.append(5)
             var c = a.clone()
@@ -113,7 +113,7 @@ struct `Array Tests` {
     @Suite struct `Edge Case` {
         @Test
         func `shared column constructs empty with capacity`() {
-            let a = CoWArray<Int>(initialCapacity: 4)
+            let a = CoWArray<Int>(initialCapacity: .init(clamping: 4))
             let isEmpty = a.isEmpty
             #expect(isEmpty)
             let capacityOK = a.capacity >= Index<Int>.Count(4)
@@ -122,7 +122,7 @@ struct `Array Tests` {
 
         @Test
         func `shared column appends and reads; copies share until mutation`() {
-            var a = CoWArray<Int>(initialCapacity: 2)
+            var a = CoWArray<Int>(initialCapacity: .init(clamping: 2))
             a.append(1)
             a.append(2)
             let b = a
@@ -137,7 +137,7 @@ struct `Array Tests` {
 
         @Test
         func `the seam mutation gate makes the generic subscript CoW-correct`() {
-            var a = CoWArray<Int>(initialCapacity: 2)
+            var a = CoWArray<Int>(initialCapacity: .init(clamping: 2))
             a.append(1)
             a.append(2)
             let b = a
@@ -150,7 +150,7 @@ struct `Array Tests` {
 
         @Test
         func `remove(at:) on the shared column diverges from siblings`() {
-            var a = CoWArray<Int>(initialCapacity: 4)
+            var a = CoWArray<Int>(initialCapacity: .init(clamping: 4))
             a.append(1)
             a.append(2)
             a.append(3)
@@ -169,7 +169,7 @@ struct `Array Tests` {
 
         @Test
         func `swap on a shared column detaches from siblings first`() {
-            var a = CoWArray<Int>(initialCapacity: 3)
+            var a = CoWArray<Int>(initialCapacity: .init(clamping: 3))
             a.append(1)
             a.append(2)
             a.append(3)
@@ -188,7 +188,7 @@ struct `Array Tests` {
 
         @Test
         func `drain on a shared column detaches from siblings first`() {
-            var a = CoWArray<Int>(initialCapacity: 2)
+            var a = CoWArray<Int>(initialCapacity: .init(clamping: 2))
             a.append(5)
             a.append(6)
             let b = a
@@ -203,7 +203,7 @@ struct `Array Tests` {
 
         @Test
         func `removeAll on both columns; capacity .kept preserves slots`() {
-            var a = MoveArray<Int>(initialCapacity: 4)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 4))
             a.append(1)
             a.append(2)
             a.removeAll(capacity: .kept)
@@ -212,7 +212,7 @@ struct `Array Tests` {
             let aCapacityKept = a.capacity >= Index<Int>.Count(4)
             #expect(aCapacityKept)
 
-            var c = CoWArray<Int>(initialCapacity: 4)
+            var c = CoWArray<Int>(initialCapacity: .init(clamping: 4))
             c.append(1)
             let d = c
             c.removeAll()
@@ -224,7 +224,7 @@ struct `Array Tests` {
 
         @Test
         func `removeAll with capacity .released gives the storage back; .kept on the shared column keeps it`() {
-            var a = MoveArray<Int>(initialCapacity: 4)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 4))
             a.append(1)
             a.removeAll(capacity: .released)
             let aEmpty = a.isEmpty
@@ -232,7 +232,7 @@ struct `Array Tests` {
             let aCapacity = a.capacity
             #expect(aCapacity == .zero)
 
-            var c = CoWArray<Int>(initialCapacity: 4)
+            var c = CoWArray<Int>(initialCapacity: .init(clamping: 4))
             c.append(1)
             let d = c
             c.removeAll(capacity: .kept)
@@ -246,7 +246,7 @@ struct `Array Tests` {
 
         @Test
         func `move-only shared column appends while unique`() {
-            var a = CoWArray<Item>(initialCapacity: 1)
+            var a = CoWArray<Item>(initialCapacity: .init(clamping: 1))
             a.append(Item(1, value: 10))
             a.append(Item(2, value: 20))
             let count = a.count
@@ -257,7 +257,7 @@ struct `Array Tests` {
 
         @Test
         func `a shared array made where the element need not be copyable is copied on a write`() {
-            func made<E: ~Copyable>(of _: E.Type) -> CoWArray<E> { CoWArray<E>(initialCapacity: 2) }
+            func made<E: ~Copyable>(of _: E.Type) -> CoWArray<E> { CoWArray<E>(initialCapacity: .init(clamping: 2)) }
             var a = made(of: Int.self)
             a.append(1)
             let b = a
@@ -269,7 +269,7 @@ struct `Array Tests` {
 
         @Test
         func `a shared array of elements that cannot be copied reads, removes and drains them`() {
-            var a = CoWArray<Item>(initialCapacity: 2)
+            var a = CoWArray<Item>(initialCapacity: .init(clamping: 2))
             for id in 1...4 { a.append(Item(id)) }
             guard let first = a.remove(at: 0), let last = a.pop() else {
                 Issue.record("an array of four elements gave none")
@@ -288,7 +288,7 @@ struct `Array Tests` {
 
         @Test
         func `generic clone always detaches the CoW column`() {
-            var a = CoWArray<Int>(initialCapacity: 2)
+            var a = CoWArray<Int>(initialCapacity: .init(clamping: 2))
             a.append(1)
             a.append(2)
             var c = a.clone()
@@ -301,10 +301,10 @@ struct `Array Tests` {
 
         @Test
         func `pop on an empty array gives nil on both columns`() {
-            var a = MoveArray<Int>(initialCapacity: 2)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 2))
             let none = a.pop()
             #expect(none == nil)
-            var c = CoWArray<Int>(initialCapacity: 2)
+            var c = CoWArray<Int>(initialCapacity: .init(clamping: 2))
             c.append(1)
             let only = c.pop()
             #expect(only == 1)
@@ -314,7 +314,7 @@ struct `Array Tests` {
 
         @Test
         func `remove, swap and withElement refuse the position at the count and leave the array as it was`() {
-            var a = MoveArray<Int>(initialCapacity: 4)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 4))
             a.append(1)
             a.append(2)
             let removed = a.remove(at: 2)
@@ -333,7 +333,7 @@ struct `Array Tests` {
 
         @Test
         func `an offset that leads before the first position gives nil`() {
-            var a = MoveArray<Int>(initialCapacity: 2)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 2))
             a.append(1)
             let before = a.element(at: 0, offsetBy: -1)
             #expect(before == nil)
@@ -341,7 +341,7 @@ struct `Array Tests` {
 
         @Test
         func `pop on a shared column leaves its sibling whole`() {
-            var a = CoWArray<Int>(initialCapacity: 2)
+            var a = CoWArray<Int>(initialCapacity: .init(clamping: 2))
             a.append(1)
             a.append(2)
             let b = a
@@ -358,7 +358,7 @@ struct `Array Tests` {
                     span.withUnsafeBufferPointer { UInt(bitPattern: $0.baseAddress) }
                 }
             }
-            var a = CoWArray<Int>(initialCapacity: 2)
+            var a = CoWArray<Int>(initialCapacity: .init(clamping: 2))
             a.append(1)
             let copy = a
             #expect(address(of: copy) == address(of: a))
@@ -370,7 +370,7 @@ struct `Array Tests` {
         @Test(.hang)
         func `reading the position at the count stops the process`() async {
             await #expect(processExitsWith: .failure) {
-                var a = MoveArray<Int>(initialCapacity: 4)
+                var a = MoveArray<Int>(initialCapacity: .init(clamping: 4))
                 a.append(1)
                 let value = a[1]
                 #expect(value == value)
@@ -380,7 +380,7 @@ struct `Array Tests` {
         @Test(.hang)
         func `writing the position at the count stops the process`() async {
             await #expect(processExitsWith: .failure) {
-                var a = MoveArray<Int>(initialCapacity: 4)
+                var a = MoveArray<Int>(initialCapacity: .init(clamping: 4))
                 a.append(1)
                 a[1] = 2
             }
@@ -389,7 +389,7 @@ struct `Array Tests` {
         @Test(.hang)
         func `the index before the start stops the process`() async {
             await #expect(processExitsWith: .failure) {
-                let a = MoveArray<Int>(initialCapacity: 4)
+                let a = MoveArray<Int>(initialCapacity: .init(clamping: 4))
                 let before = a.index(before: a.startIndex)
                 #expect(before == a.startIndex)
             }
@@ -397,9 +397,9 @@ struct `Array Tests` {
 
         @Test
         func `sendable composes through both columns`() {
-            let a = MoveArray<Int>(initialCapacity: 1)
+            let a = MoveArray<Int>(initialCapacity: .init(clamping: 1))
             requireSendable(a)
-            let b = CoWArray<Int>(initialCapacity: 1)
+            let b = CoWArray<Int>(initialCapacity: .init(clamping: 1))
             requireSendable(b)
             #expect(Bool(true))
         }
@@ -408,7 +408,7 @@ struct `Array Tests` {
     @Suite struct Integration {
         @Test
         func `direct column appends, reads, and writes through the gated subscript`() {
-            var a = MoveArray<Int>(initialCapacity: 2)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 2))
             a.append(10)
             a.append(20)
             a.append(30)
@@ -429,7 +429,7 @@ struct `Array Tests` {
 
         @Test
         func `pop and remove(at:) shift correctly on the direct column`() {
-            var a = MoveArray<Int>(initialCapacity: 4)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 4))
             a.append(1)
             a.append(2)
             a.append(3)
@@ -455,7 +455,7 @@ struct `Array Tests` {
             for startOffset in 0..<size {
 
                 for stride in 1...5 {
-                    var a = MoveArray<Int>(initialCapacity: try Index<Int>.Count(size))
+                    var a = MoveArray<Int>(initialCapacity: .init(clamping: try Index<Int>.Count(size)))
                     var model: [Int] = Swift::Array(0..<size)
                     for value in model {
                         a.append(value)
@@ -482,7 +482,7 @@ struct `Array Tests` {
         @Test
         func `drain sweeps every size under growth and mixed prior operations`() {
             for size in 0...12 {
-                var a = MoveArray<Int>(initialCapacity: 2)
+                var a = MoveArray<Int>(initialCapacity: .init(clamping: 2))
                 var model: [Int] = Swift::Array(0..<size)
                 for value in model {
                     a.append(value)
@@ -515,7 +515,7 @@ struct `Array Tests` {
         func `move-only elements append, mutate via withElement, and tear down once`() {
             let log = Log()
             do {
-                var a = MoveArray<Item>(initialCapacity: 2)
+                var a = MoveArray<Item>(initialCapacity: .init(clamping: 2))
                 a.append(Item(1, value: 10, log: log))
                 a.append(Item(2, value: 20, log: log))
                 let v = a.withElement(at: 1) { $0.value }
@@ -536,26 +536,26 @@ struct `Array Tests` {
 
         @Test
         func `reserve and reallocate on both columns`() {
-            var a = MoveArray<Int>(initialCapacity: 1)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 1))
             a.append(1)
-            a.reserve(minimum: Index<Int>.Count(8))
+            a.reserve(minimum: .init(clamping: 8))
             let aCapacityOK = a.capacity >= Index<Int>.Count(8)
             #expect(aCapacityOK)
-            a.reallocate(capacity: Index<Int>.Count(1))
+            a.reallocate(capacity: .init(clamping: 1))
             let aCapacityShrunk = a.capacity
             #expect(aCapacityShrunk == Index<Int>.Count(1))
             let kept = a[0]
             #expect(kept == 1)
 
-            var c = CoWArray<Int>(initialCapacity: 1)
+            var c = CoWArray<Int>(initialCapacity: .init(clamping: 1))
             c.append(2)
             let sibling = c
-            c.reserve(minimum: Index<Int>.Count(8))
+            c.reserve(minimum: .init(clamping: 8))
             let cCapacityOK = c.capacity >= Index<Int>.Count(8)
             #expect(cCapacityOK)
             let siblingValue = sibling[0]
             #expect(siblingValue == 2)
-            c.reallocate(capacity: Index<Int>.Count(1))
+            c.reallocate(capacity: .init(clamping: 1))
             #expect(c.capacity == Index<Int>.Count(1))
             #expect(c[0] == 2)
             #expect(sibling.capacity == Index<Int>.Count(1))
@@ -563,10 +563,10 @@ struct `Array Tests` {
 
         @Test
         func `a clone with a capacity keeps the elements in storage of that size`() {
-            var a = MoveArray<Int>(initialCapacity: 2)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 2))
             a.append(4)
             a.append(5)
-            var c = a.clone(capacity: Index<Int>.Count(8))
+            var c = a.clone(capacity: .init(clamping: 8))
             c[0] = 40
             let capacity = c.capacity
             #expect(capacity == Index<Int>.Count(8))
@@ -581,7 +581,7 @@ struct `Array Tests` {
             func value<A: Array<Item>.`Protocol` & ~Copyable>(in array: borrowing A, at index: A.Index) -> Int? where A.Element == Item {
                 array.withElement(at: index) { $0.value }
             }
-            var a = MoveArray<Item>(initialCapacity: 2)
+            var a = MoveArray<Item>(initialCapacity: .init(clamping: 2))
             a.append(Item(1, value: 10))
             a.append(Item(2, value: 20))
             let last = value(in: a, at: a.index(before: a.endIndex))
@@ -594,7 +594,7 @@ struct `Array Tests` {
 
         @Test
         func `direct column vends span (Span.Protocol witness) and mutableSpan`() {
-            var a = MoveArray<Int>(initialCapacity: 3)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 3))
             a.append(1)
             a.append(2)
             a.append(3)
@@ -615,7 +615,7 @@ struct `Array Tests` {
 
         @Test
         func `shared column scoped spans; mutable restores uniqueness first`() {
-            var a = CoWArray<Int>(initialCapacity: 3)
+            var a = CoWArray<Int>(initialCapacity: .init(clamping: 3))
             a.append(1)
             a.append(2)
             let b = a
@@ -637,10 +637,10 @@ struct `Array Tests` {
 
         @Test
         func `Equatable and Hashable chain through the column`() {
-            var a = CoWArray<Int>(initialCapacity: 4)
+            var a = CoWArray<Int>(initialCapacity: .init(clamping: 4))
             a.append(1)
             a.append(2)
-            var b = CoWArray<Int>(initialCapacity: 8)
+            var b = CoWArray<Int>(initialCapacity: .init(clamping: 8))
             b.append(1)
             b.append(2)
             #expect(a == b)
@@ -657,7 +657,7 @@ struct `Array Tests` {
 
         @Test
         func `index navigation defaults walk the direct column`() {
-            var a = MoveArray<Int>(initialCapacity: 3)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 3))
             a.append(10)
             a.append(20)
             a.append(30)
@@ -679,7 +679,7 @@ struct `Array Tests` {
         func `move-only elements reach the span-bridged lattice`() {
             let log = Log()
             do {
-                var a = MoveArray<Item>(initialCapacity: 3)
+                var a = MoveArray<Item>(initialCapacity: .init(clamping: 3))
                 a.append(Item(1, value: 10, log: log))
                 a.append(Item(2, value: 20, log: log))
                 a.append(Item(3, value: 30, log: log))
@@ -697,13 +697,13 @@ struct `Array Tests` {
 
         @Test
         func `OutputSpan init, windowed append, and edit on the direct column`() {
-            var a = MoveArray<Int>(capacity: Index<Int>.Count(3)) { span in
+            var a = MoveArray<Int>(capacity: .init(clamping: 3)) { span in
                 span.append(1)
                 span.append(2)
             }
             let count = a.count
             #expect(count == Index<Int>.Count(2))
-            a.append(addingCapacity: Index<Int>.Count(2)) { span in
+            a.append(addingCapacity: .init(clamping: 2)) { span in
                 span.append(3)
             }
             let count2 = a.count
@@ -719,14 +719,14 @@ struct `Array Tests` {
 
         @Test
         func `take unwraps the column; Sequenceable consumes through it`() {
-            var a = MoveArray<Int>(initialCapacity: 2)
+            var a = MoveArray<Int>(initialCapacity: .init(clamping: 2))
             a.append(1)
             a.append(2)
             let column = a.take()
             let columnCount = column.count
             #expect(columnCount == Index<Int>.Count(2))
 
-            var b = MoveArray<Int>(initialCapacity: 2)
+            var b = MoveArray<Int>(initialCapacity: .init(clamping: 2))
             b.append(7)
             b.append(8)
             var it = b.makeIterator()

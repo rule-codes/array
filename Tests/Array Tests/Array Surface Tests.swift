@@ -29,7 +29,7 @@ extension `Array Tests`.Surface {
             @Test
             func `the direct heap column obeys the seam ledger laws`() {
                 let violations = Seam.Ledger.violations(
-                    makeEmpty: { HeapColumn<Int>(minimumCapacity: Index<Int>.Count(4)) },
+                    makeEmpty: { HeapColumn<Int>(minimumCapacity: .init(clamping: 4)) },
                     element: { $0 }
                 )
                 #expect(violations.isEmpty, "\(violations)")
@@ -39,7 +39,7 @@ extension `Array Tests`.Surface {
             func `the Shared CoW column obeys the seam ledger laws`() {
                 let violations = Seam.Ledger.violations(
                     makeEmpty: {
-                        SharedColumn<Int>(HeapColumn<Int>(minimumCapacity: Index<Int>.Count(4)))
+                        SharedColumn<Int>(HeapColumn<Int>(minimumCapacity: .init(clamping: 4)))
                     },
                     element: { $0 }
                 )
@@ -55,7 +55,7 @@ extension `Array Tests` {
         @Suite struct Unit {
             @Test
             func `the SPI pointer lane reads the direct column`() {
-                var a = MoveArray<Int>(initialCapacity: 3)
+                var a = MoveArray<Int>(initialCapacity: .init(clamping: 3))
                 a.append(1)
                 a.append(2)
                 a.append(3)
@@ -69,7 +69,7 @@ extension `Array Tests` {
         @Suite struct `Edge Case` {
             @Test
             func `element(at:offsetBy:) resolves valid offsets and rejects out-of-bounds`() {
-                var a = MoveArray<Int>(initialCapacity: 3)
+                var a = MoveArray<Int>(initialCapacity: .init(clamping: 3))
                 a.append(10)
                 a.append(20)
                 a.append(30)
@@ -85,7 +85,7 @@ extension `Array Tests` {
 
             @Test
             func `growth from zero capacity is sound on both columns`() {
-                var a = MoveArray<Int>(initialCapacity: .zero)
+                var a = MoveArray<Int>(initialCapacity: .init(clamping: .zero))
                 a.append(1)
                 a.append(2)
                 a.append(3)
@@ -94,7 +94,7 @@ extension `Array Tests` {
                 let aLast = a[2]
                 #expect(aLast == 3)
 
-                var c = CoWArray<Int>(initialCapacity: .zero)
+                var c = CoWArray<Int>(initialCapacity: .init(clamping: .zero))
                 c.append(7)
                 c.append(8)
                 let cCount = c.count
@@ -107,7 +107,7 @@ extension `Array Tests` {
         @Suite struct Integration {
             @Test
             func `take then rewrap preserves contents`() {
-                var a = MoveArray<Int>(initialCapacity: 2)
+                var a = MoveArray<Int>(initialCapacity: .init(clamping: 2))
                 a.append(4)
                 a.append(5)
                 let column = a.take()
@@ -120,9 +120,9 @@ extension `Array Tests` {
 
             @Test
             func `equal CoW arrays hash equal; unequal lengths compare unequal`() {
-                var a = CoWArray<Int>(initialCapacity: 2)
+                var a = CoWArray<Int>(initialCapacity: .init(clamping: 2))
                 a.append(1)
-                var b = CoWArray<Int>(initialCapacity: 4)
+                var b = CoWArray<Int>(initialCapacity: .init(clamping: 4))
                 b.append(1)
                 #expect(a == b)
                 var ha = Hasher()
