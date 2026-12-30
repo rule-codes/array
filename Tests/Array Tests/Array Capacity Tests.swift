@@ -15,7 +15,7 @@ private typealias Unique = __Array<Column>
 private typealias Shared = __Array<Buffer<Column>.Shared>
 
 @Suite
-struct `Array capacity` {
+struct `Array Capacity Tests` {
     @Test
     func `init refuses a capacity whose bytes do not fit`() {
         #expect(throws: (any Swift.Error).self) { _ = try Unique(initialCapacity: .init(Tagged<Int, Cardinal>(UInt.max))).count }
