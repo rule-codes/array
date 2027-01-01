@@ -50,7 +50,7 @@ extension `Array Tests`.Surface {
 }
 
 extension `Array Tests` {
-    @Suite(.serialized)
+    @Suite
     struct Surface {
         @Suite struct Unit {
             @Test
