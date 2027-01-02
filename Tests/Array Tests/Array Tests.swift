@@ -463,14 +463,14 @@ struct `Array Tests` {
                     var offset = startOffset
                     while !model.isEmpty {
                         let idx = offset % model.count
-                        let removed = a.remove(at: Index<Int>(Ordinal(UInt(idx))))
+                        let removed = a.remove(at: Index<Int>(UInt(idx)))
                         let expected = model.remove(at: idx)
                         #expect(removed == expected)
                         let survivorCount = a.count
                         let expectedCount = try Index<Int>.Count(model.count)
                         #expect(survivorCount == expectedCount)
                         for position in model.indices {
-                            let survivor = a[Index<Int>(Ordinal(UInt(position)))]
+                            let survivor = a[Index<Int>(UInt(position))]
                             #expect(survivor == model[position])
                         }
                         offset += stride
@@ -493,12 +493,12 @@ struct `Array Tests` {
                     #expect(popped == model.removeLast())
                 }
                 if model.count > 1 {
-                    let removed = a.remove(at: Index<Int>(Ordinal(UInt(model.count / 2))))
+                    let removed = a.remove(at: Index<Int>(UInt(model.count / 2)))
                     let expected = model.remove(at: model.count / 2)
                     #expect(removed == expected)
                 }
                 if model.count > 1 {
-                    let swapped = a.swap(at: 0, with: Index<Int>(Ordinal(UInt(model.endIndex - 1))))
+                    let swapped = a.swap(at: 0, with: Index<Int>(UInt(model.endIndex - 1)))
                     #expect(swapped)
                     model.swapAt(0, model.endIndex - 1)
                 }
